@@ -1,0 +1,84 @@
+import crypto from 'node:crypto';
+
+const TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
+const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET
+  ? Buffer.from(process.env.ADMIN_SESSION_SECRET, 'utf8')
+  : crypto.randomBytes(32);
+
+let claimedAdmin = null;
+
+function getEnvPasscode() {
+  return (process.env.ADMIN_PASSCODE || '').trim();
+}
+
+export function getAdminAuthMode() {
+  if (getEnvPasscode().length > 0) return 'env';
+  if (claimedAdmin !== null) return 'claimed';
+  return 'unclaimed';
+}
+
+export function claimInitialAdminPasscode(passcode) {
+  if (getAdminAuthMode() !== 'unclaimed') return false;
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hashHex = crypto.scryptSync(passcode, salt, 64).toString('hex');
+  claimedAdmin = { salt, hashHex };
+  return true;
+}
+
+export function verifyAdminPasscode(candidate) {
+  const envPasscode = getEnvPasscode();
+  if (envPasscode.length > 0) {
+    const a = crypto.createHash('sha256').update(candidate).digest();
+    const b = crypto.createHash('sha256').update(envPasscode).digest();
+    return crypto.timingSafeEqual(a, b);
+  }
+  if (!claimedAdmin) return false;
+  const candidateHash = crypto.scryptSync(candidate, claimedAdmin.salt, 64);
+  const storedHash = Buffer.from(claimedAdmin.hashHex, 'hex');
+  return candidateHash.length === storedHash.length && crypto.timingSafeEqual(candidateHash, storedHash);
+}
+
+export function issueAdminToken() {
+  const payload = Buffer.from(
+    JSON.stringify({
+      role: 'admin',
+      iat: Date.now(),
+      exp: Date.now() + TOKEN_TTL_MS,
+      jti: crypto.randomBytes(12).toString('hex'),
+    }),
+    'utf8'
+  ).toString('base64url');
+
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifyAdminToken(token) {
+  if (!token || typeof token !== 'string') return false;
+  const [payloadB64, sigB64] = token.split('.');
+  if (!payloadB64 || !sigB64) return false;
+
+  const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payloadB64).digest('base64url');
+  const a = Buffer.from(sigB64, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    return parsed.role === 'admin' && typeof parsed.exp === 'number' && Date.now() <= parsed.exp;
+  } catch {
+    return false;
+  }
+}
+
+export function extractBearerToken(req) {
+  const header = req.headers.authorization;
+  return typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
+
+export function requireAdmin(req, res, next) {
+  if (!verifyAdminToken(extractBearerToken(req))) {
+    return res.status(401).json({ error: 'เฉพาะแอดมินเท่านั้น กรุณาเข้าสู่ระบบ' });
+  }
+  return next();
+}

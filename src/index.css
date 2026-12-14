@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Thai", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --kori-bg: #FAF9F6;
+  --kori-surface: #FFFFFF;
+  --kori-surface-muted: #F2F0EA;
+  --kori-ink: #1F1B18;
+  --kori-ink-muted: #5C554E;
+  --kori-matcha: #2D4A36;
+  --kori-matcha-hover: #213828;
+  --kori-border: #DFDDD4;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--kori-bg);
+    color: var(--kori-ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Semantic HTML5 layout helpers (Header, Main Content, Footer) */
+.site-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: rgba(250, 249, 246, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--kori-border);
+}
+
+.site-main {
+  flex: 1 1 auto;
+}
+
+.site-footer {
+  background-color: var(--kori-surface-muted);
+  border-top: 1px solid var(--kori-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

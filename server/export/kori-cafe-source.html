@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KŌRI CAFÉ — จองโต๊ะและสั่งอาหารออนไลน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-muted: #F2F0EA;
+      --ink: #1F1B18;
+      --ink-muted: #5C554E;
+      --matcha: #2D4A36;
+      --matcha-hover: #213828;
+      --border: #DFDDD4;
+      --danger: #991B1B;
+      --reserved: #7C5E3C;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: "IBM Plex Sans Thai", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 249, 246, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand { font-size: 18px; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .main-nav { display: flex; gap: 24px; }
+    .main-nav a { color: var(--ink-muted); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .main-nav a:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-block;
+      padding: 10px 18px;
+      background: var(--matcha);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn-primary:hover { background: var(--matcha-hover); }
+    .full-width { width: 100%; }
+
+    .btn-secondary {
+      display: inline-block;
+      padding: 10px 18px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    /* Main Content */
+    .site-main { flex: 1; }
+    .hero-section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center; }
+    .meta-line, .kicker { font-size: 12px; color: var(--ink-muted); margin: 0 0 8px; }
+    h1 { font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.18; margin: 0 0 16px; }
+    h2 { font-size: 26px; margin: 0; }
+    .lead { color: var(--ink-muted); margin: 0 0 24px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .hero-card, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    .section-block { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+
+    /* Table Floorplan */
+    .status-legend { display: flex; gap: 16px; font-size: 13px; font-weight: 600; background: var(--surface); padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; }
+    .st-free { color: var(--matcha); }
+    .st-reserved { color: var(--reserved); }
+    .st-full { color: var(--danger); }
+
+    .booking-layout { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 24px; align-items: start; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .field input, .field select, .search-input {
+      width: 100%; padding: 9px 12px; font-size: 14px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 6px; font-family: inherit;
+    }
+    .search-input { max-width: 280px; background: var(--surface); }
+
+    .zone-tabs, .category-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 7px 12px; font-size: 13px; font-weight: 500; font-family: inherit;
+      background: var(--surface-muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--matcha); color: #fff; border-color: var(--matcha); }
+
+    .table-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .table-card {
+      display: flex; justify-content: space-between; align-items: center; text-align: left;
+      padding: 14px; border-radius: 6px; border: 1px solid var(--border); font-family: inherit;
+    }
+    .table-card.available { background: var(--bg); cursor: pointer; }
+    .table-card.available:hover { border-color: var(--matcha); }
+    .table-card.selected { background: var(--matcha); color: #fff; border-color: var(--matcha); }
+    .table-card.reserved { background: var(--surface-muted); color: var(--reserved); cursor: not-allowed; }
+    .table-card.full { background: #FEF2F2; color: var(--danger); border-color: #FECACA; cursor: not-allowed; }
+    .table-note { font-size: 12px; opacity: 0.8; }
+    .table-status { font-size: 12px; font-weight: 700; }
+
+    .selected-box { padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+    .result-msg { margin-top: 12px; padding: 10px 12px; background: var(--surface-muted); border: 1px solid var(--matcha); border-radius: 6px; font-size: 13px; }
+
+    /* Menu & Cart */
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+    .menu-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .menu-card h4 { margin: 0 0 4px; font-size: 15px; }
+    .price { font-weight: 600; color: var(--matcha); }
+    .btn-add { padding: 7px 12px; font-size: 12px; background: var(--matcha); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-family: inherit; }
+
+    .cart-box { margin-top: 24px; }
+    .cart-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--surface-muted); font-size: 14px; }
+    .cart-summary { display: flex; flex-wrap: wrap; gap: 20px; padding: 14px 0; font-size: 14px; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+
+    /* Footer */
+    .site-footer { background: var(--surface-muted); border-top: 1px solid var(--border); padding: 32px 0; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: var(--ink-muted); }
+    .footer-meta { display: flex; flex-wrap: wrap; gap: 16px; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .booking-layout, .menu-grid, .steps-grid { grid-template-columns: 1fr; }
+      .main-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#hero" class="brand">KŌRI CAFÉ</a>
+
+      <nav class="main-nav" aria-label="เมนูหลัก">
+        <a href="#hero">หน้าแรก</a>
+        <a href="#booking">จองที่นั่ง</a>
+        <a href="#menu">เมนูและส่งอาหาร</a>
+        <a href="#steps">ขั้นตอนบริการ</a>
+      </nav>
+
+      <a href="#cart-box" class="btn-primary">
+        ตะกร้าสั่งซื้อ (<span id="cart-count">0</span>)
+      </a>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="site-main">
+
+    <!-- 1. Hero Section -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <p class="meta-line">KŌRI CAFÉ · Coffee &amp; Matcha · เปิดทุกวัน 08:30–21:00 น.</p>
+          <h1>จองโต๊ะและสั่งอาหารล่วงหน้า สะดวก ง่าย ที่ KŌRI CAFÉ</h1>
+          <p class="lead">
+            ตรวจสอบสถานะโต๊ะว่าง จองแล้ว หรือเต็มแบบรายโต๊ะ พร้อมสั่งกาแฟ มัทฉะ เครื่องดื่ม โซดา เบเกอรี่ ขนมญี่ปุ่น และอาหารจานเดียวล่วงหน้าหรือจัดส่งถึงบ้าน
+          </p>
+          <div class="hero-actions">
+            <a href="#booking" class="btn-primary">จองที่นั่งออนไลน์</a>
+            <a href="#menu" class="btn-secondary">ดูเมนูและสั่งอาหาร</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <h3>ขั้นตอนบริการออนไลน์ KŌRI CAFÉ</h3>
+          <ul>
+            <li><strong>จองที่นั่ง:</strong> เลือกวันที่ เวลา โซน → ตรวจโต๊ะว่าง → ยืนยันรับรหัสจอง</li>
+            <li><strong>สั่งอาหารและเค้ก:</strong> เลือกเมนู → เลือกรับที่ร้านหรือจัดส่ง → ชำระเงิน</li>
+            <li><strong>จัดส่งฟรี:</strong> เมื่อสั่งครบ 500 บาทขึ้นไป</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Table Booking Section -->
+    <section id="booking" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="kicker">01. การจองร้าน (จองที่นั่งออนไลน์)</p>
+            <h2>ผังโต๊ะและสถานะที่นั่ง (ว่าง · จองแล้ว · เต็ม)</h2>
+          </div>
+          <div class="status-legend" id="table-summary">
+            <span class="st-free">ว่าง 0 โต๊ะ</span>
+            <span class="st-reserved">จองแล้ว 0 โต๊ะ</span>
+            <span class="st-full">เต็ม 0 โต๊ะ</span>
+          </div>
+        </div>
+
+        <div class="booking-layout">
+          <div class="card">
+            <div class="form-row">
+              <div class="field">
+                <label for="bk-date">วันที่ต้องการจอง</label>
+                <input type="date" id="bk-date" />
+              </div>
+              <div class="field">
+                <label for="bk-time">ช่วงเวลา (12:30 / 18:00 มีหลายโต๊ะเต็ม)</label>
+                <select id="bk-time">
+                  <option value="09:30">09:30 น.</option>
+                  <option value="11:00">11:00 น.</option>
+                  <option value="12:30" selected>12:30 น.</option>
+                  <option value="14:00">14:00 น.</option>
+                  <option value="16:00">16:00 น.</option>
+                  <option value="18:00">18:00 น.</option>
+                  <option value="19:30">19:30 น.</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="zone-tabs" id="zone-tabs">
+              <button type="button" class="tab-btn active" data-zone="garden">โซนสวนญี่ปุ่น (G1–G4)</button>
+              <button type="button" class="tab-btn" data-zone="indoor">โซนห้องแอร์ (M1–M6)</button>
+              <button type="button" class="tab-btn" data-zone="counter">โซนสโลว์บาร์ (S1–S4)</button>
+            </div>
+
+            <div id="table-grid" class="table-grid"></div>
+          </div>
+
+          <form id="booking-form" class="card form-card">
+            <h3>ยืนยันการจองโต๊ะ</h3>
+            <p id="selected-table-label" class="selected-box">กรุณาคลิกเลือกโต๊ะที่สถานะ “ว่าง” จากผังโต๊ะ</p>
+
+            <div class="field">
+              <label for="bk-name">ชื่อ-นามสกุล *</label>
+              <input type="text" id="bk-name" required placeholder="เช่น ชชชล ระบือนาม" />
+            </div>
+            <div class="field">
+              <label for="bk-phone">เบอร์โทรศัพท์ *</label>
+              <input type="tel" id="bk-phone" required placeholder="0812345678" />
+            </div>
+            <div class="field">
+              <label for="bk-email">อีเมลสำหรับรับการยืนยัน *</label>
+              <input type="email" id="bk-email" required placeholder="name@example.com" />
+            </div>
+
+            <button type="submit" class="btn-primary full-width">ยืนยันการจองที่นั่ง</button>
+            <div id="booking-result" class="result-msg" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Menu & Food Delivery Section -->
+    <section id="menu" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="kicker">02. เมนู KŌRI CAFÉ — สั่งล่วงหน้าและจัดส่งอาหาร</p>
+            <h2>กาแฟ · มัทฉะ · เครื่องดื่มพิเศษ · โซดา · เบเกอรี่ · ขนมญี่ปุ่น</h2>
+          </div>
+          <input type="search" id="menu-search" class="search-input" placeholder="ค้นหาเมนู เช่น Matcha, Soda..." />
+        </div>
+
+        <div class="category-tabs" id="category-tabs">
+          <button type="button" class="tab-btn active" data-cat="all">ทั้งหมด</button>
+          <button type="button" class="tab-btn" data-cat="coffee">กาแฟ (10)</button>
+          <button type="button" class="tab-btn" data-cat="matcha_tea">มัทฉะและชา (10)</button>
+          <button type="button" class="tab-btn" data-cat="special">เครื่องดื่มพิเศษ (10)</button>
+          <button type="button" class="tab-btn" data-cat="soda">โซดา (10)</button>
+          <button type="button" class="tab-btn" data-cat="bakery">เบเกอรี่ (10)</button>
+          <button type="button" class="tab-btn" data-cat="japanese_dessert">ขนมญี่ปุ่น (10)</button>
+          <button type="button" class="tab-btn" data-cat="food">อาหารจานเดียว (2)</button>
+        </div>
+
+        <div id="menu-grid" class="menu-grid"></div>
+
+        <div id="cart-box" class="card cart-box">
+          <h3>ตะกร้าสั่งซื้อและข้อมูลจัดส่งอาหาร</h3>
+          <div id="cart-items" class="cart-items">ยังไม่มีรายการในตะกร้า</div>
+          <div class="cart-summary">
+            <span>ยอดรวมค่าอาหาร: <strong id="cart-subtotal" class="mono">฿0</strong></span>
+            <span>ค่าจัดส่ง (ฟรีเมื่อครบ ฿500): <strong id="cart-fee" class="mono">฿0</strong></span>
+            <span>ยอดสุทธิ: <strong id="cart-total" class="mono">฿0</strong></span>
+          </div>
+
+          <form id="order-form" class="order-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="ord-mode">รูปแบบรับสินค้า</label>
+                <select id="ord-mode">
+                  <option value="delivery">จัดส่งถึงบ้าน (Delivery)</option>
+                  <option value="pickup">รับสินค้าที่ร้านล่วงหน้า</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ord-time">เวลารับ / จัดส่ง</label>
+                <input type="time" id="ord-time" value="12:30" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="ord-name">ชื่อผู้รับ *</label>
+                <input type="text" id="ord-name" required placeholder="ชื่อ-นามสกุล" />
+              </div>
+              <div class="field">
+                <label for="ord-phone">เบอร์โทรศัพท์ *</label>
+                <input type="tel" id="ord-phone" required placeholder="0812345678" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="ord-address">ที่อยู่จัดส่ง (กรณีเลือก Delivery)</label>
+              <input type="text" id="ord-address" placeholder="บ้านเลขที่ ซอย ถนน จุดสังเกต" />
+            </div>
+            <button type="submit" class="btn-primary">ยืนยันคำสั่งซื้อและชำระเงิน</button>
+            <div id="order-result" class="result-msg" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Steps Overview Section -->
+    <section id="steps" class="section-block">
+      <div class="container">
+        <p class="kicker">03. มาตรฐานบริการ</p>
+        <h2>สะดวก รวดเร็ว มั่นใจในบริการที่ KŌRI CAFÉ</h2>
+        <div class="steps-grid">
+          <div class="card">
+            <h3>วัตถุดิบคุณภาพ</h3>
+            <p>ผงมัทฉะแท้จากญี่ปุ่น เมล็ดกาแฟคั่วสด และเบเกอรี่ทำใหม่ทุกวัน</p>
+          </div>
+          <div class="card">
+            <h3>ตรวจสอบโต๊ะแบบเรียลไทม์</h3>
+            <p>เห็นสถานะ ว่าง จองแล้ว และเต็ม ชัดเจนทุกโซนก่อนเดินทางมาที่ร้าน</p>
+          </div>
+          <div class="card">
+            <h3>จัดส่งตรงเวลา</h3>
+            <p>สั่งอาหาร เค้ก และเครื่องดื่มล่วงหน้าเพื่อรับที่ร้านหรือจัดส่งถึงบ้าน</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="brand">KŌRI CAFÉ</strong>
+        <p>Good Coffee · Good Mood — เปิดบริการทุกวัน 08:30 – 21:00 น.</p>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 KŌRI CAFÉ</span>
+        <span>จัดทำโดย นายชชชล ระบือนาม เลขที่ 17 ม.5/12</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const TABLES = [
+      { id: 'G1', zone: 'garden', seats: 2, note: 'ริมกระจกสวนหิน' },
+      { id: 'G2', zone: 'garden', seats: 4, note: 'มุมต้นซากุระ' },
+      { id: 'G3', zone: 'garden', seats: 4, note: 'โซฟาริมหน้าต่าง' },
+      { id: 'G4', zone: 'garden', seats: 6, note: 'โต๊ะกลุ่มชมสวน' },
+      { id: 'M1', zone: 'indoor', seats: 2, note: 'ใกล้ตู้เบเกอรี่' },
+      { id: 'M2', zone: 'indoor', seats: 2, note: 'มุมเงียบสงบ' },
+      { id: 'M3', zone: 'indoor', seats: 4, note: 'โต๊ะไม้โอ๊คกลางห้อง' },
+      { id: 'M4', zone: 'indoor', seats: 4, note: 'มีปลั๊กไฟทำงาน' },
+      { id: 'M5', zone: 'indoor', seats: 6, note: 'โต๊ะประชุมเล็ก' },
+      { id: 'M6', zone: 'indoor', seats: 8, note: 'โต๊ะกลุ่มใหญ่' },
+      { id: 'S1', zone: 'counter', seats: 1, note: 'หน้าบาร์ชงมัทฉะ' },
+      { id: 'S2', zone: 'counter', seats: 1, note: 'หน้าบาร์ดริปกาแฟ' },
+      { id: 'S3', zone: 'counter', seats: 2, note: 'คู่ริมเคาน์เตอร์' },
+      { id: 'S4', zone: 'counter', seats: 2, note: 'มุมสงบพร้อมปลั๊ก' },
+    ];
+
+    const PRESET_STATUS = {
+      '09:30': { G1: 'reserved', M3: 'reserved' },
+      '11:00': { G2: 'reserved', G4: 'full', M5: 'reserved', S1: 'reserved' },
+      '12:30': { G1: 'reserved', G2: 'full', G3: 'full', G4: 'reserved', M1: 'reserved', M3: 'full', M5: 'reserved', S1: 'full' },
+      '14:00': { G3: 'reserved', M2: 'reserved', M6: 'full' },
+      '16:00': { G1: 'full', G2: 'reserved', M4: 'reserved', S2: 'reserved' },
+      '18:00': { G1: 'full', G2: 'reserved', G3: 'full', G4: 'reserved', M1: 'full', M2: 'reserved', M3: 'full', M4: 'reserved', M5: 'full', M6: 'reserved', S1: 'reserved' },
+      '19:30': { G4: 'reserved', M4: 'reserved' },
+    };
+
+    const MENU = [
+      { id: 'm01', name: '01. Espresso', cat: 'coffee', price: 70 },
+      { id: 'm02', name: '02. Americano', cat: 'coffee', price: 75 },
+      { id: 'm03', name: '03. Honey Americano', cat: 'coffee', price: 90 },
+      { id: 'm04', name: '04. Orange Americano', cat: 'coffee', price: 95 },
+      { id: 'm05', name: '05. Latte', cat: 'coffee', price: 85 },
+      { id: 'm06', name: '06. Cappuccino', cat: 'coffee', price: 85 },
+      { id: 'm07', name: '07. Mocha', cat: 'coffee', price: 95 },
+      { id: 'm08', name: '08. Caramel Macchiato', cat: 'coffee', price: 95 },
+      { id: 'm09', name: '09. Vanilla Latte', cat: 'coffee', price: 95 },
+      { id: 'm10', name: '10. Coconut Latte', cat: 'coffee', price: 100 },
+      { id: 'm11', name: '11. Matcha Latte', cat: 'matcha_tea', price: 105 },
+      { id: 'm12', name: '12. Premium Matcha', cat: 'matcha_tea', price: 125 },
+      { id: 'm13', name: '13. Strawberry Matcha', cat: 'matcha_tea', price: 115 },
+      { id: 'm14', name: '14. Coconut Matcha', cat: 'matcha_tea', price: 115 },
+      { id: 'm15', name: '15. Honey Matcha', cat: 'matcha_tea', price: 110 },
+      { id: 'm16', name: '16. Matcha Float', cat: 'matcha_tea', price: 125 },
+      { id: 'm17', name: '17. Hojicha Latte', cat: 'matcha_tea', price: 105 },
+      { id: 'm18', name: '18. Thai Milk Tea', cat: 'matcha_tea', price: 75 },
+      { id: 'm19', name: '19. Green Tea Latte', cat: 'matcha_tea', price: 85 },
+      { id: 'm20', name: '20. Peach Tea', cat: 'matcha_tea', price: 90 },
+      { id: 'm21', name: '21. Strawberry Milk', cat: 'special', price: 90 },
+      { id: 'm22', name: '22. Fresh Milk', cat: 'special', price: 70 },
+      { id: 'm23', name: '23. Cocoa Latte', cat: 'special', price: 85 },
+      { id: 'm24', name: '24. Dark Chocolate', cat: 'special', price: 95 },
+      { id: 'm25', name: '25. Vanilla Milk', cat: 'special', price: 80 },
+      { id: 'm26', name: '26. Yuzu Honey', cat: 'special', price: 95 },
+      { id: 'm27', name: '27. Lychee Rose', cat: 'special', price: 95 },
+      { id: 'm28', name: '28. Mango Smoothie', cat: 'special', price: 100 },
+      { id: 'm29', name: '29. Strawberry Smoothie', cat: 'special', price: 100 },
+      { id: 'm30', name: '30. Blueberry Yogurt', cat: 'special', price: 105 },
+      { id: 'm31', name: '31. Strawberry Soda', cat: 'soda', price: 75 },
+      { id: 'm32', name: '32. Blue Hawaii Soda', cat: 'soda', price: 75 },
+      { id: 'm33', name: '33. Lemon Soda', cat: 'soda', price: 75 },
+      { id: 'm34', name: '34. Honey Lemon Soda', cat: 'soda', price: 85 },
+      { id: 'm35', name: '35. Yuzu Soda', cat: 'soda', price: 95 },
+      { id: 'm36', name: '36. Lychee Soda', cat: 'soda', price: 80 },
+      { id: 'm37', name: '37. Apple Soda', cat: 'soda', price: 80 },
+      { id: 'm38', name: '38. Grape Soda', cat: 'soda', price: 80 },
+      { id: 'm39', name: '39. Passion Fruit Soda', cat: 'soda', price: 85 },
+      { id: 'm40', name: '40. Plum Soda', cat: 'soda', price: 85 },
+      { id: 'm41', name: '41. Basque Cheesecake', cat: 'bakery', price: 105 },
+      { id: 'm42', name: '42. Matcha Roll Cake', cat: 'bakery', price: 95 },
+      { id: 'm43', name: '43. Strawberry Shortcake', cat: 'bakery', price: 110 },
+      { id: 'm44', name: '44. Chocolate Brownie', cat: 'bakery', price: 75 },
+      { id: 'm45', name: '45. Butter Croissant', cat: 'bakery', price: 75 },
+      { id: 'm46', name: '46. Chocolate Croissant', cat: 'bakery', price: 85 },
+      { id: 'm47', name: '47. Japanese Pancake', cat: 'bakery', price: 115 },
+      { id: 'm48', name: '48. Blueberry Cheesecake', cat: 'bakery', price: 105 },
+      { id: 'm49', name: '49. Chocolate Cake', cat: 'bakery', price: 95 },
+      { id: 'm50', name: '50. Matcha Cheesecake', cat: 'bakery', price: 115 },
+      { id: 'm51', name: '51. Dorayaki', cat: 'japanese_dessert', price: 65 },
+      { id: 'm52', name: '52. Matcha Mochi', cat: 'japanese_dessert', price: 75 },
+      { id: 'm53', name: '53. Strawberry Mochi', cat: 'japanese_dessert', price: 85 },
+      { id: 'm54', name: '54. Taiyaki', cat: 'japanese_dessert', price: 75 },
+      { id: 'm55', name: '55. Japanese Dango', cat: 'japanese_dessert', price: 75 },
+      { id: 'm56', name: '56. Warabi Mochi', cat: 'japanese_dessert', price: 85 },
+      { id: 'm57', name: '57. Japanese Waffle', cat: 'japanese_dessert', price: 89 },
+      { id: 'm58', name: '58. Matcha Tiramisu', cat: 'japanese_dessert', price: 115 },
+      { id: 'm59', name: '59. Japanese Pudding', cat: 'japanese_dessert', price: 75 },
+      { id: 'm60', name: '60. Anmitsu', cat: 'japanese_dessert', price: 95 },
+      { id: 'm61', name: '61. Kurobuta Katsu Sando', cat: 'food', price: 220 },
+      { id: 'm62', name: '62. Japanese Beef Curry Rice', cat: 'food', price: 245 },
+    ];
+
+    let activeZone = 'garden';
+    let selectedTable = null;
+    const bookedByUser = {};
+    let activeCat = 'all';
+    const cart = {};
+
+    const dateInput = document.getElementById('bk-date');
+    dateInput.value = new Date().toISOString().split('T')[0];
+
+    function getStatus(tableId) {
+      const key = `${dateInput.value}_${document.getElementById('bk-time').value}`;
+      if (bookedByUser[key]?.includes(tableId)) return 'reserved';
+      return PRESET_STATUS[document.getElementById('bk-time').value]?.[tableId] || 'available';
+    }
+
+    function renderTables() {
+      const grid = document.getElementById('table-grid');
+      let free = 0, reserved = 0, full = 0;
+      TABLES.forEach(t => {
+        const s = getStatus(t.id);
+        if (s === 'available') free++;
+        else if (s === 'reserved') reserved++;
+        else full++;
+      });
+      document.getElementById('table-summary').innerHTML =
+        `<span class="st-free">ว่าง ${free} โต๊ะ</span>` +
+        `<span class="st-reserved">จองแล้ว ${reserved} โต๊ะ</span>` +
+        `<span class="st-full">เต็ม ${full} โต๊ะ</span>`;
+
+      grid.innerHTML = TABLES.filter(t => t.zone === activeZone).map(t => {
+        const st = getStatus(t.id);
+        const label = st === 'available' ? 'ว่าง' : st === 'reserved' ? 'จองแล้ว' : 'เต็ม';
+        const sel = selectedTable === t.id ? 'selected' : '';
+        return `
+          <button type="button" class="table-card ${st} ${sel}" ${st !== 'available' ? 'disabled' : ''} data-id="${t.id}">
+            <div>
+              <strong>โต๊ะ ${t.id}</strong> · ${t.seats} ที่นั่ง
+              <div class="table-note">${t.note}</div>
+            </div>
+            <span class="table-status">${label}</span>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('.table-card.available').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTable = btn.dataset.id;
+          document.getElementById('selected-table-label').textContent =
+            `โต๊ะที่เลือก: โต๊ะ ${selectedTable} (${dateInput.value} เวลา ${document.getElementById('bk-time').value} น.)`;
+          renderTables();
+        });
+      });
+    }
+
+    document.getElementById('zone-tabs').addEventListener('click', e => {
+      if (!e.target.dataset.zone) return;
+      activeZone = e.target.dataset.zone;
+      selectedTable = null;
+      document.querySelectorAll('#zone-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      renderTables();
+    });
+
+    dateInput.addEventListener('change', () => { selectedTable = null; renderTables(); });
+    document.getElementById('bk-time').addEventListener('change', () => { selectedTable = null; renderTables(); });
+
+    document.getElementById('booking-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const res = document.getElementById('booking-result');
+      if (!selectedTable || getStatus(selectedTable) !== 'available') {
+        res.hidden = false;
+        res.textContent = 'กรุณาเลือกโต๊ะที่สถานะ “ว่าง” จากผังโต๊ะก่อนยืนยัน';
+        return;
+      }
+      const key = `${dateInput.value}_${document.getElementById('bk-time').value}`;
+      bookedByUser[key] = bookedByUser[key] || [];
+      bookedByUser[key].push(selectedTable);
+      res.hidden = false;
+      res.textContent = `จองโต๊ะ ${selectedTable} สำเร็จ! อัปเดตสถานะเป็น “จองแล้ว” เรียบร้อย`;
+      selectedTable = null;
+      renderTables();
+    });
+
+    function renderMenu() {
+      const q = document.getElementById('menu-search').value.trim().toLowerCase();
+      const list = MENU.filter(m => (activeCat === 'all' || m.cat === activeCat) && m.name.toLowerCase().includes(q));
+      document.getElementById('menu-grid').innerHTML = list.map(m => `
+        <article class="menu-card">
+          <div>
+            <h4>${m.name}</h4>
+            <span class="price mono">฿${m.price}</span>
+          </div>
+          <button type="button" class="btn-add" data-add="${m.id}">+ เพิ่มลงตะกร้า</button>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('[data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.add;
+          cart[id] = (cart[id] || 0) + 1;
+          renderCart();
+        });
+      });
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+      const count = entries.reduce((s, [, q]) => s + q, 0);
+      document.getElementById('cart-count').textContent = count;
+
+      const box = document.getElementById('cart-items');
+      if (entries.length === 0) {
+        box.textContent = 'ยังไม่มีรายการในตะกร้า';
+      } else {
+        box.innerHTML = entries.map(([id, qty]) => {
+          const item = MENU.find(m => m.id === id);
+          return `<div class="cart-row"><span>${item.name} × ${qty}</span><span class="mono">฿${item.price * qty}</span></div>`;
+        }).join('');
+      }
+
+      const subtotal = entries.reduce((s, [id, q]) => s + MENU.find(m => m.id === id).price * q, 0);
+      const isDelivery = document.getElementById('ord-mode').value === 'delivery';
+      const fee = isDelivery && subtotal > 0 && subtotal < 500 ? 35 : 0;
+      document.getElementById('cart-subtotal').textContent = `฿${subtotal}`;
+      document.getElementById('cart-fee').textContent = fee === 0 ? 'ฟรี' : `฿${fee}`;
+      document.getElementById('cart-total').textContent = `฿${subtotal + fee}`;
+    }
+
+    document.getElementById('category-tabs').addEventListener('click', e => {
+      if (!e.target.dataset.cat) return;
+      activeCat = e.target.dataset.cat;
+      document.querySelectorAll('#category-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      renderMenu();
+    });
+    document.getElementById('menu-search').addEventListener('input', renderMenu);
+    document.getElementById('ord-mode').addEventListener('change', renderCart);
+
+    document.getElementById('order-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const res = document.getElementById('order-result');
+      const totalItems = Object.values(cart).reduce((a, b) => a + b, 0);
+      if (totalItems === 0) {
+        res.hidden = false;
+        res.textContent = 'กรุณาเลือกเมนูก่อนยืนยันคำสั่งซื้อ';
+        return;
+      }
+      Object.keys(cart).forEach(k => delete cart[k]);
+      renderCart();
+      res.hidden = false;
+      res.textContent = 'ยืนยันคำสั่งซื้อและชำระเงินสำเร็จ! ทางร้านกำลังจัดเตรียมอาหารของคุณ';
+    });
+
+    renderTables();
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
